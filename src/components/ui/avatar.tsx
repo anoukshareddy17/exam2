@@ -10,11 +10,13 @@ const Avatar = React.forwardRef<
   <AvatarPrimitive.Root
     ref={ref}
     className={cn(
-      "relative flex h-10 w-10 shrink-0 overflow-hidden rounded-full",
+      "relative flex h-10 w-40 shrink-0 overflow-hidden rounded-none items-center justify-center bg-transparent",
       className
     )}
     {...props}
-  />
+  >
+    <span className="text-lg font-bold text-foreground w-full text-center">dynamic to-do-list</span>
+  </AvatarPrimitive.Root>
 ))
 Avatar.displayName = AvatarPrimitive.Root.displayName
 
@@ -29,6 +31,7 @@ const AvatarImage = React.forwardRef<
   />
 ))
 AvatarImage.displayName = AvatarPrimitive.Image.displayName
+// No additional code needed for simplicity as per instructions.
 
 const AvatarFallback = React.forwardRef<
   React.ElementRef<typeof AvatarPrimitive.Fallback>,
