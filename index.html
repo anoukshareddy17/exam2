@@ -6,484 +6,167 @@
     <title>Todo List - Stay Organized and Get Things Done</title>
     <meta name="description" content="A beautiful, modern todo list application with smooth animations. Add, edit, delete, and organize your tasks with local storage persistence.">
     
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
     <!-- React CDN -->
     <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
     <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
     
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <!-- Custom Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0f9ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca'
+                        }
+                    },
+                    animation: {
+                        'slide-in': 'slideIn 0.3s ease-out',
+                        'slide-out': 'slideOut 0.3s ease-out forwards',
+                        'fade-in': 'fadeIn 0.3s ease-out',
+                        'bounce-in': 'bounceIn 0.5s ease-out',
+                        'scale-in': 'scaleIn 0.2s ease-out'
+                    },
+                    keyframes: {
+                        slideIn: {
+                            '0%': { opacity: '0', transform: 'translateY(-10px) scale(0.95)' },
+                            '100%': { opacity: '1', transform: 'translateY(0) scale(1)' }
+                        },
+                        slideOut: {
+                            '0%': { opacity: '1', transform: 'translateX(0) scale(1)' },
+                            '100%': { opacity: '0', transform: 'translateX(100%) scale(0.95)' }
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' }
+                        },
+                        bounceIn: {
+                            '0%': { opacity: '0', transform: 'scale(0.3)' },
+                            '50%': { opacity: '1', transform: 'scale(1.05)' },
+                            '70%': { transform: 'scale(0.9)' },
+                            '100%': { opacity: '1', transform: 'scale(1)' }
+                        },
+                        scaleIn: {
+                            '0%': { transform: 'scale(0.95)', opacity: '0' },
+                            '100%': { transform: 'scale(1)', opacity: '1' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
     
     <style>
-        /* Reset and Base Styles */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        /* Custom gradient background */
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
         }
-
-        :root {
-            --background: hsl(240, 10%, 98%);
-            --foreground: hsl(240, 10%, 15%);
-            --card: hsl(0, 0%, 100%);
-            --card-foreground: hsl(240, 10%, 15%);
-            --primary: hsl(262, 83%, 58%);
-            --primary-foreground: hsl(0, 0%, 100%);
-            --secondary: hsl(240, 5%, 96%);
-            --secondary-foreground: hsl(240, 6%, 20%);
-            --muted: hsl(240, 5%, 96%);
-            --muted-foreground: hsl(240, 4%, 46%);
-            --accent: hsl(240, 5%, 96%);
-            --accent-foreground: hsl(240, 6%, 20%);
-            --destructive: hsl(0, 85%, 60%);
-            --destructive-foreground: hsl(0, 0%, 100%);
-            --border: hsl(240, 6%, 90%);
-            --input: hsl(240, 6%, 90%);
-            --ring: hsl(262, 83%, 58%);
-            --success: hsl(142, 76%, 36%);
-            --success-foreground: hsl(0, 0%, 100%);
-            --completed: hsl(240, 4%, 64%);
-            --completed-bg: hsl(240, 5%, 97%);
-            --gradient-primary: linear-gradient(135deg, hsl(262, 83%, 58%), hsl(213, 93%, 67%));
-            --gradient-subtle: linear-gradient(180deg, hsl(240, 10%, 98%), hsl(240, 5%, 96%));
-            --shadow-card: 0 1px 3px 0 hsl(240, 6%, 90%, 0.1), 0 1px 2px -1px hsl(240, 6%, 90%, 0.1);
-            --shadow-hover: 0 4px 6px -1px hsl(240, 6%, 90%, 0.1), 0 2px 4px -2px hsl(240, 6%, 90%, 0.1);
-            --shadow-focus: 0 0 0 3px hsl(262, 83%, 58%, 0.1);
-            --radius: 0.75rem;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            background: var(--gradient-subtle);
-            color: var(--foreground);
-            min-height: 100vh;
-            line-height: 1.5;
-        }
-
-        /* Utility Classes */
-        .container {
-            max-width: 42rem;
-            margin: 0 auto;
-            padding: 2rem 1rem;
-        }
-
-        .flex {
-            display: flex;
-        }
-
-        .flex-col {
-            flex-direction: column;
-        }
-
-        .items-center {
-            align-items: center;
-        }
-
-        .justify-center {
-            justify-content: center;
-        }
-
-        .gap-3 {
-            gap: 0.75rem;
-        }
-
-        .gap-1 {
-            gap: 0.25rem;
-        }
-
-        .flex-1 {
-            flex: 1;
-        }
-
-        .flex-shrink-0 {
-            flex-shrink: 0;
-        }
-
-        .text-center {
-            text-align: center;
-        }
-
-        .text-left {
-            text-align: left;
-        }
-
-        .mb-2 {
-            margin-bottom: 0.5rem;
-        }
-
-        .mb-3 {
-            margin-bottom: 0.75rem;
-        }
-
-        .mb-4 {
-            margin-bottom: 1rem;
-        }
-
-        .mb-6 {
-            margin-bottom: 1.5rem;
-        }
-
-        .mb-8 {
-            margin-bottom: 2rem;
-        }
-
-        .mt-8 {
-            margin-top: 2rem;
-        }
-
-        .mr-2 {
-            margin-right: 0.5rem;
-        }
-
-        .ml-2 {
-            margin-left: 0.5rem;
-        }
-
-        .p-1 {
-            padding: 0.25rem;
-        }
-
-        .p-4 {
-            padding: 1rem;
-        }
-
-        .py-8 {
-            padding-top: 2rem;
-            padding-bottom: 2rem;
-        }
-
-        .py-12 {
-            padding-top: 3rem;
-            padding-bottom: 3rem;
-        }
-
-        .px-4 {
-            padding-left: 1rem;
-            padding-right: 1rem;
-        }
-
-        .px-6 {
-            padding-left: 1.5rem;
-            padding-right: 1.5rem;
-        }
-
-        .py-2 {
-            padding-top: 0.5rem;
-            padding-bottom: 0.5rem;
-        }
-
-        .px-2 {
-            padding-left: 0.5rem;
-            padding-right: 0.5rem;
-        }
-
-        /* Component Styles */
-        .task-card {
-            background: var(--card);
-            border-radius: var(--radius);
-            border: 1px solid var(--border);
-            box-shadow: var(--shadow-card);
-            transition: all 0.2s ease;
-        }
-
-        .task-card:hover {
-            box-shadow: var(--shadow-hover);
-            transform: translateY(-1px);
-        }
-
+        
         .task-completed {
-            background: var(--completed-bg);
-            border-color: hsl(240, 4%, 64%, 0.2);
-        }
-
-        .task-text {
-            display: block;
-            word-break: break-words;
-        }
-
-        .task-completed .task-text {
             text-decoration: line-through;
-            color: var(--completed);
+            opacity: 0.6;
         }
-
-        .gradient-text {
-            background: var(--gradient-primary);
-            background-clip: text;
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-size: 200% 200%;
+        
+        /* Custom scrollbar */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
         }
-
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: var(--radius);
-            font-size: 0.875rem;
-            font-weight: 500;
-            border: none;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            text-decoration: none;
+        
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
         }
-
-        .btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
+        
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 4px;
         }
-
-        .btn-primary {
-            background: var(--gradient-primary);
-            color: var(--primary-foreground);
-            padding: 0.5rem 1.5rem;
-        }
-
-        .btn-primary:hover:not(:disabled) {
-            opacity: 0.9;
-        }
-
-        .btn-ghost {
-            background: transparent;
-            color: var(--muted-foreground);
-            padding: 0.5rem;
-            width: 2rem;
-            height: 2rem;
-        }
-
-        .btn-ghost:hover {
-            background: var(--accent);
-            color: var(--foreground);
-        }
-
-        .btn-success:hover {
-            background: hsl(142, 76%, 36%, 0.1);
-            color: var(--success);
-        }
-
-        .btn-destructive:hover {
-            background: hsl(0, 85%, 60%, 0.1);
-            color: var(--destructive);
-        }
-
-        .input {
-            width: 100%;
-            padding: 0.75rem;
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            background: var(--card);
-            color: var(--foreground);
-            font-size: 1rem;
-            transition: all 0.2s ease;
-        }
-
-        .input:focus {
-            outline: none;
-            box-shadow: var(--shadow-focus);
-            border-color: var(--ring);
-        }
-
-        .input-inline {
-            border: none;
-            background: transparent;
-            padding: 0.25rem;
-            margin: -0.25rem;
-        }
-
-        .checkbox-custom {
-            position: relative;
-            width: 1.25rem;
-            height: 1.25rem;
-            border: 2px solid var(--border);
-            border-radius: 0.25rem;
-            transition: all 0.2s ease;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .checkbox-custom.checked {
-            border-color: var(--success);
-            background: var(--success);
-            color: white;
-        }
-
-        .filter-tabs {
-            display: flex;
-            background: var(--muted);
-            border-radius: 9999px;
-            padding: 0.25rem;
-        }
-
-        .filter-tab {
-            padding: 0.5rem 1rem;
-            border-radius: 9999px;
-            transition: all 0.2s ease;
-            font-weight: 500;
-            border: none;
-            cursor: pointer;
-            background: transparent;
-        }
-
-        .filter-tab-active {
-            background: var(--primary);
-            color: var(--primary-foreground);
-            box-shadow: 0 1px 2px 0 hsl(0, 0%, 0%, 0.05);
-        }
-
-        .filter-tab-inactive {
-            color: var(--muted-foreground);
-        }
-
-        .filter-tab-inactive:hover {
-            color: var(--foreground);
-            background: var(--accent);
-        }
-
-        .badge {
-            margin-left: 0.5rem;
-            padding: 0.125rem 0.5rem;
-            font-size: 0.75rem;
-            border-radius: 9999px;
-        }
-
-        .badge-active {
-            background: rgba(255, 255, 255, 0.2);
-            color: var(--primary-foreground);
-        }
-
-        .badge-inactive {
-            background: hsl(240, 4%, 46%, 0.1);
-            color: var(--muted-foreground);
-        }
-
-        /* Animations */
-        .slide-in {
-            animation: slideIn 0.3s ease-out;
-        }
-
-        .slide-out {
-            animation: slideOut 0.3s ease-out forwards;
-        }
-
-        .fade-in {
-            animation: fadeIn 0.3s ease-out;
-        }
-
-        @keyframes slideIn {
-            from {
-                opacity: 0;
-                transform: translateY(-10px) scale(0.95);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
-        }
-
-        @keyframes slideOut {
-            from {
-                opacity: 1;
-                transform: translateX(0) scale(1);
-            }
-            to {
-                opacity: 0;
-                transform: translateX(100%) scale(0.95);
-            }
-        }
-
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        /* Typography */
-        .text-4xl {
-            font-size: 2.25rem;
-            font-weight: bold;
-            line-height: 1.1;
-        }
-
-        .text-xl {
-            font-size: 1.25rem;
-        }
-
-        .text-sm {
-            font-size: 0.875rem;
-        }
-
-        .text-xs {
-            font-size: 0.75rem;
-        }
-
-        .font-bold {
-            font-weight: bold;
-        }
-
-        .font-semibold {
-            font-weight: 600;
-        }
-
-        .font-medium {
-            font-weight: 500;
-        }
-
-        /* Colors */
-        .text-muted-foreground {
-            color: var(--muted-foreground);
-        }
-
-        .text-foreground {
-            color: var(--foreground);
-        }
-
-        .text-success {
-            color: var(--success);
-        }
-
-        .text-destructive {
-            color: var(--destructive);
-        }
-
-        .text-completed {
-            color: var(--completed);
-        }
-
-        /* Responsive */
-        @media (max-width: 640px) {
-            .container {
-                padding: 1rem 0.5rem;
-            }
-            
-            .text-4xl {
-                font-size: 1.875rem;
-            }
-            
-            .px-6 {
-                padding-left: 1rem;
-                padding-right: 1rem;
-            }
+        
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #a1a1a1;
         }
     </style>
 </head>
-<body>
+<body class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
     <div id="root"></div>
 
     <script type="text/babel">
-        const { useState, useEffect, createElement: h } = React;
-        const { Plus, Trash2, Edit3, Check, X, CheckCircle, Clock, Sparkles } = lucide;
+        const { useState, useEffect, useRef } = React;
+
+        // Icons as SVG components
+        const PlusIcon = ({ className = "w-5 h-5" }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+            </svg>
+        );
+
+        const TrashIcon = ({ className = "w-4 h-4" }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+        );
+
+        const EditIcon = ({ className = "w-4 h-4" }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+            </svg>
+        );
+
+        const CheckIcon = ({ className = "w-4 h-4" }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+            </svg>
+        );
+
+        const XIcon = ({ className = "w-4 h-4" }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+        );
+
+        const CheckCircleIcon = ({ className = "w-12 h-12" }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+        );
+
+        const ClockIcon = ({ className = "w-12 h-12" }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+        );
+
+        const SparklesIcon = ({ className = "w-12 h-12" }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+            </svg>
+        );
 
         // TaskItem Component
         const TaskItem = ({ task, onToggleTask, onDeleteTask, onEditTask }) => {
             const [isEditing, setIsEditing] = useState(false);
             const [editText, setEditText] = useState(task.text);
             const [isDeleting, setIsDeleting] = useState(false);
+            const [isVisible, setIsVisible] = useState(false);
+            const inputRef = useRef(null);
+
+            useEffect(() => {
+                setIsVisible(true);
+            }, []);
+
+            useEffect(() => {
+                if (isEditing && inputRef.current) {
+                    inputRef.current.focus();
+                    inputRef.current.select();
+                }
+            }, [isEditing]);
 
             const handleSave = () => {
                 if (editText.trim() && editText !== task.text) {
@@ -513,75 +196,109 @@
                 }
             };
 
-            return h('div', {
-                className: `task-card p-4 mb-3 slide-in ${task.completed ? 'task-completed' : ''} ${isDeleting ? 'slide-out' : ''}`
-            }, [
-                h('div', { className: 'flex items-center gap-3', key: 'content' }, [
-                    h('button', {
-                        onClick: () => onToggleTask(task.id),
-                        className: 'flex-shrink-0',
-                        key: 'checkbox'
-                    }, [
-                        h('div', {
-                            className: `checkbox-custom ${task.completed ? 'checked' : ''}`
-                        }, task.completed ? '✓' : null)
-                    ]),
-                    
-                    h('div', { className: 'flex-1', key: 'text' }, [
-                        isEditing ? 
-                            h('input', {
-                                type: 'text',
-                                value: editText,
-                                onChange: (e) => setEditText(e.target.value),
-                                onKeyDown: handleKeyPress,
-                                onBlur: handleSave,
-                                className: 'input input-inline',
-                                autoFocus: true
-                            }) :
-                            h('span', {
-                                className: `task-text ${task.completed ? 'line-through text-completed' : ''}`
-                            }, task.text)
-                    ]),
-                    
-                    h('div', { className: 'flex items-center gap-1 flex-shrink-0', key: 'actions' }, [
-                        isEditing ? [
-                            h('button', {
-                                onClick: handleSave,
-                                className: 'btn btn-ghost btn-success',
-                                key: 'save'
-                            }, h(Check, { size: 16 })),
-                            h('button', {
-                                onClick: handleCancel,
-                                className: 'btn btn-ghost',
-                                key: 'cancel'
-                            }, h(X, { size: 16 }))
-                        ] : [
-                            h('button', {
-                                onClick: () => setIsEditing(true),
-                                className: 'btn btn-ghost',
-                                key: 'edit'
-                            }, h(Edit3, { size: 16 })),
-                            h('button', {
-                                onClick: handleDelete,
-                                className: 'btn btn-ghost btn-destructive',
-                                key: 'delete'
-                            }, h(Trash2, { size: 16 }))
-                        ]
-                    ])
-                ])
-            ]);
+            return (
+                <div className={`
+                    bg-white rounded-xl shadow-sm border border-gray-100 p-4 mb-3 
+                    transition-all duration-300 hover:shadow-md hover:-translate-y-0.5
+                    ${isVisible ? 'animate-slide-in' : ''}
+                    ${isDeleting ? 'animate-slide-out' : ''}
+                    ${task.completed ? 'bg-gray-50 border-gray-200' : ''}
+                `}>
+                    <div className="flex items-center gap-3">
+                        {/* Checkbox */}
+                        <button
+                            onClick={() => onToggleTask(task.id)}
+                            className={`
+                                flex-shrink-0 w-5 h-5 rounded border-2 transition-all duration-200
+                                flex items-center justify-center
+                                ${task.completed 
+                                    ? 'bg-green-500 border-green-500 text-white' 
+                                    : 'border-gray-300 hover:border-primary-500'
+                                }
+                            `}
+                        >
+                            {task.completed && <CheckIcon className="w-3 h-3" />}
+                        </button>
+
+                        {/* Task Text or Edit Input */}
+                        <div className="flex-1 min-w-0">
+                            {isEditing ? (
+                                <input
+                                    ref={inputRef}
+                                    type="text"
+                                    value={editText}
+                                    onChange={(e) => setEditText(e.target.value)}
+                                    onKeyDown={handleKeyPress}
+                                    onBlur={handleSave}
+                                    className="w-full px-2 py-1 border border-primary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                                />
+                            ) : (
+                                <span className={`
+                                    block text-gray-800 break-words
+                                    ${task.completed ? 'task-completed text-gray-500' : ''}
+                                `}>
+                                    {task.text}
+                                </span>
+                            )}
+                        </div>
+
+                        {/* Action Buttons */}
+                        <div className="flex items-center gap-1 flex-shrink-0">
+                            {isEditing ? (
+                                <>
+                                    <button
+                                        onClick={handleSave}
+                                        className="p-1.5 text-green-600 hover:bg-green-50 rounded-lg transition-colors"
+                                        title="Save"
+                                    >
+                                        <CheckIcon />
+                                    </button>
+                                    <button
+                                        onClick={handleCancel}
+                                        className="p-1.5 text-gray-500 hover:bg-gray-50 rounded-lg transition-colors"
+                                        title="Cancel"
+                                    >
+                                        <XIcon />
+                                    </button>
+                                </>
+                            ) : (
+                                <>
+                                    <button
+                                        onClick={() => setIsEditing(true)}
+                                        className="p-1.5 text-gray-500 hover:text-primary-600 hover:bg-primary-50 rounded-lg transition-colors"
+                                        title="Edit task"
+                                    >
+                                        <EditIcon />
+                                    </button>
+                                    <button
+                                        onClick={handleDelete}
+                                        className="p-1.5 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                                        title="Delete task"
+                                    >
+                                        <TrashIcon />
+                                    </button>
+                                </>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
         };
 
         // TaskList Component
         const TaskList = ({ tasks, onToggleTask, onDeleteTask, onEditTask }) => {
-            return h('div', { className: 'space-y-0' }, 
-                tasks.map(task => h(TaskItem, {
-                    key: task.id,
-                    task,
-                    onToggleTask,
-                    onDeleteTask,
-                    onEditTask
-                }))
+            return (
+                <div className="space-y-0 custom-scrollbar max-h-96 overflow-y-auto">
+                    {tasks.map((task) => (
+                        <TaskItem
+                            key={task.id}
+                            task={task}
+                            onToggleTask={onToggleTask}
+                            onDeleteTask={onDeleteTask}
+                            onEditTask={onEditTask}
+                        />
+                    ))}
+                </div>
             );
         };
 
@@ -593,22 +310,39 @@
                 { key: 'completed', label: 'Completed', count: taskCounts.completed },
             ];
 
-            return h('div', { className: 'flex justify-center mb-6 fade-in' }, [
-                h('div', { className: 'filter-tabs' }, 
-                    filters.map(filter => 
-                        h('button', {
-                            key: filter.key,
-                            onClick: () => onFilterChange(filter.key),
-                            className: `filter-tab ${currentFilter === filter.key ? 'filter-tab-active' : 'filter-tab-inactive'}`
-                        }, [
-                            filter.label,
-                            filter.count > 0 && h('span', {
-                                className: `badge ${currentFilter === filter.key ? 'badge-active' : 'badge-inactive'}`
-                            }, filter.count)
-                        ])
-                    )
-                )
-            ]);
+            return (
+                <div className="flex justify-center mb-6 animate-fade-in">
+                    <div className="flex bg-white rounded-full p-1 shadow-sm border border-gray-200">
+                        {filters.map((filter) => (
+                            <button
+                                key={filter.key}
+                                onClick={() => onFilterChange(filter.key)}
+                                className={`
+                                    px-4 py-2 rounded-full transition-all duration-200 font-medium text-sm
+                                    flex items-center gap-2
+                                    ${currentFilter === filter.key
+                                        ? 'bg-primary-500 text-white shadow-sm'
+                                        : 'text-gray-600 hover:text-gray-800 hover:bg-gray-50'
+                                    }
+                                `}
+                            >
+                                {filter.label}
+                                {filter.count > 0 && (
+                                    <span className={`
+                                        px-2 py-0.5 text-xs rounded-full font-semibold
+                                        ${currentFilter === filter.key
+                                            ? 'bg-white/20 text-white'
+                                            : 'bg-gray-200 text-gray-600'
+                                        }
+                                    `}>
+                                        {filter.count}
+                                    </span>
+                                )}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            );
         };
 
         // EmptyState Component
@@ -616,7 +350,7 @@
             const getEmptyStateContent = () => {
                 if (totalTasks === 0) {
                     return {
-                        icon: h(Sparkles, { size: 48, className: 'text-primary' }),
+                        icon: <SparklesIcon className="text-primary-500" />,
                         title: "Welcome to your Todo List!",
                         description: "Add your first task above to get started organizing your day."
                     };
@@ -625,19 +359,19 @@
                 switch (filter) {
                     case 'active':
                         return {
-                            icon: h(CheckCircle, { size: 48, className: 'text-success' }),
+                            icon: <CheckCircleIcon className="text-green-500" />,
                             title: "All caught up!",
                             description: "You've completed all your tasks. Great job!"
                         };
                     case 'completed':
                         return {
-                            icon: h(Clock, { size: 48, className: 'text-muted-foreground' }),
+                            icon: <ClockIcon className="text-gray-400" />,
                             title: "No completed tasks yet",
                             description: "Complete some tasks to see them here."
                         };
                     default:
                         return {
-                            icon: h(Sparkles, { size: 48, className: 'text-primary' }),
+                            icon: <SparklesIcon className="text-primary-500" />,
                             title: "No tasks found",
                             description: "Try changing your filter or add a new task."
                         };
@@ -646,11 +380,19 @@
 
             const { icon, title, description } = getEmptyStateContent();
 
-            return h('div', { className: 'text-center py-12 fade-in' }, [
-                h('div', { className: 'flex justify-center mb-4' }, icon),
-                h('h3', { className: 'text-xl font-semibold mb-2 text-foreground' }, title),
-                h('p', { className: 'text-muted-foreground' }, description)
-            ]);
+            return (
+                <div className="text-center py-12 animate-fade-in">
+                    <div className="flex justify-center mb-4">
+                        {icon}
+                    </div>
+                    <h3 className="text-xl font-semibold mb-2 text-gray-800">
+                        {title}
+                    </h3>
+                    <p className="text-gray-600 max-w-md mx-auto">
+                        {description}
+                    </p>
+                </div>
+            );
         };
 
         // Main TodoApp Component
@@ -658,6 +400,8 @@
             const [tasks, setTasks] = useState([]);
             const [filter, setFilter] = useState('all');
             const [newTaskText, setNewTaskText] = useState('');
+            const [isLoaded, setIsLoaded] = useState(false);
+            const inputRef = useRef(null);
 
             // Load tasks from localStorage on mount
             useEffect(() => {
@@ -673,12 +417,15 @@
                         console.error('Error loading tasks from localStorage:', error);
                     }
                 }
+                setIsLoaded(true);
             }, []);
 
             // Save tasks to localStorage whenever tasks change
             useEffect(() => {
-                localStorage.setItem('todo-tasks', JSON.stringify(tasks));
-            }, [tasks]);
+                if (isLoaded) {
+                    localStorage.setItem('todo-tasks', JSON.stringify(tasks));
+                }
+            }, [tasks, isLoaded]);
 
             const addTask = () => {
                 if (newTaskText.trim()) {
@@ -690,6 +437,9 @@
                     };
                     setTasks(prev => [newTask, ...prev]);
                     setNewTaskText('');
+                    if (inputRef.current) {
+                        inputRef.current.focus();
+                    }
                 }
             };
 
@@ -734,70 +484,99 @@
                 completed: tasks.filter(task => task.completed).length
             };
 
-            return h('div', { className: 'container py-8' }, [
-                // Header
-                h('div', { className: 'text-center mb-8 fade-in', key: 'header' }, [
-                    h('h1', { className: 'text-4xl font-bold mb-2 gradient-text' }, 'Todo List'),
-                    h('p', { className: 'text-muted-foreground' }, 'Stay organized and get things done')
-                ]),
+            if (!isLoaded) {
+                return (
+                    <div className="min-h-screen flex items-center justify-center">
+                        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-500"></div>
+                    </div>
+                );
+            }
 
-                // Add Task Input
-                h('div', { className: 'task-card p-4 mb-6 fade-in', key: 'input' }, [
-                    h('div', { className: 'flex gap-3' }, [
-                        h('div', { className: 'flex-1' }, [
-                            h('input', {
-                                type: 'text',
-                                placeholder: 'Add a new task...',
-                                value: newTaskText,
-                                onChange: (e) => setNewTaskText(e.target.value),
-                                onKeyPress: handleKeyPress,
-                                className: 'input'
-                            })
-                        ]),
-                        h('button', {
-                            onClick: addTask,
-                            className: 'btn btn-primary',
-                            disabled: !newTaskText.trim()
-                        }, [
-                            h(Plus, { size: 16, className: 'mr-2' }),
-                            'Add Task'
-                        ])
-                    ])
-                ]),
+            return (
+                <div className="min-h-screen py-8 px-4">
+                    <div className="max-w-2xl mx-auto">
+                        {/* Header */}
+                        <div className="text-center mb-8 animate-fade-in">
+                            <h1 className="text-4xl md:text-5xl font-bold mb-3 bg-gradient-to-r from-primary-600 to-purple-600 bg-clip-text text-transparent">
+                                Todo List
+                            </h1>
+                            <p className="text-gray-600 text-lg">
+                                Stay organized and get things done
+                            </p>
+                        </div>
 
-                // Filter Tabs
-                h(FilterTabs, {
-                    key: 'filters',
-                    currentFilter: filter,
-                    onFilterChange: setFilter,
-                    taskCounts
-                }),
+                        {/* Add Task Input */}
+                        <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-6 mb-6 animate-bounce-in">
+                            <div className="flex gap-3">
+                                <div className="flex-1">
+                                    <input
+                                        ref={inputRef}
+                                        type="text"
+                                        placeholder="Add a new task..."
+                                        value={newTaskText}
+                                        onChange={(e) => setNewTaskText(e.target.value)}
+                                        onKeyPress={handleKeyPress}
+                                        className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent text-gray-800 placeholder-gray-400"
+                                    />
+                                </div>
+                                <button
+                                    onClick={addTask}
+                                    disabled={!newTaskText.trim()}
+                                    className="bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 disabled:from-gray-300 disabled:to-gray-400 text-white px-6 py-3 rounded-xl font-medium transition-all duration-200 flex items-center gap-2 disabled:cursor-not-allowed transform hover:scale-105 active:scale-95"
+                                >
+                                    <PlusIcon />
+                                    Add Task
+                                </button>
+                            </div>
+                        </div>
 
-                // Task List or Empty State
-                filteredTasks.length > 0 ? 
-                    h(TaskList, {
-                        key: 'tasks',
-                        tasks: filteredTasks,
-                        onToggleTask: toggleTask,
-                        onDeleteTask: deleteTask,
-                        onEditTask: editTask
-                    }) :
-                    h(EmptyState, {
-                        key: 'empty',
-                        filter,
-                        totalTasks: tasks.length
-                    }),
+                        {/* Filter Tabs */}
+                        <FilterTabs 
+                            currentFilter={filter}
+                            onFilterChange={setFilter}
+                            taskCounts={taskCounts}
+                        />
 
-                // Footer Stats
-                tasks.length > 0 && h('div', {
-                    key: 'footer',
-                    className: 'text-center mt-8 text-sm text-muted-foreground fade-in'
-                }, `${taskCounts.completed} of ${taskCounts.all} tasks completed`)
-            ]);
+                        {/* Task List or Empty State */}
+                        <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-6 min-h-[300px]">
+                            {filteredTasks.length > 0 ? (
+                                <TaskList
+                                    tasks={filteredTasks}
+                                    onToggleTask={toggleTask}
+                                    onDeleteTask={deleteTask}
+                                    onEditTask={editTask}
+                                />
+                            ) : (
+                                <EmptyState filter={filter} totalTasks={tasks.length} />
+                            )}
+                        </div>
+
+                        {/* Footer Stats */}
+                        {tasks.length > 0 && (
+                            <div className="text-center mt-6 animate-fade-in">
+                                <div className="inline-flex items-center gap-4 text-sm text-gray-600 bg-white px-6 py-3 rounded-full shadow-sm border border-gray-100">
+                                    <span className="flex items-center gap-2">
+                                        <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+                                        {taskCounts.completed} completed
+                                    </span>
+                                    <span className="flex items-center gap-2">
+                                        <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
+                                        {taskCounts.active} active
+                                    </span>
+                                    <span className="flex items-center gap-2">
+                                        <div className="w-3 h-3 bg-gray-400 rounded-full"></div>
+                                        {taskCounts.all} total
+                                    </span>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
         };
 
         // Render the app
-        ReactDOM.render(h(TodoApp), document.getElementById('root'));
+        ReactDOM.render(<TodoApp />, document.getElementById('root'));
     </script>
 </body>
 </html>
